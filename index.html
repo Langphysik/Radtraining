@@ -98,6 +98,25 @@
   .strava-summary{font-size:11px;color:var(--ink-dim);margin:2px 0 0;}
   #stravaApplyBtn{margin-top:12px;}
 
+  /* ---------- Motivation ---------- */
+  .motiv-status{background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--good);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow);}
+  .motiv-status.pause{border-left-color:var(--gold);}
+  .motiv-status.long{border-left-color:var(--ember);}
+  .motiv-status .kicker{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:6px;}
+  .motiv-status h3{font-family:'Space Grotesk',sans-serif;margin:0 0 8px;font-size:18px;color:var(--ink);}
+  .motiv-status p{margin:0;font-size:13.5px;color:var(--ink-soft);}
+  .motiv-group{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-dim);margin:18px 0 10px;}
+  .motiv-group:first-child{margin-top:0;}
+  .motiv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;}
+  .motiv-tip{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;display:flex;flex-direction:column;gap:8px;}
+  .motiv-tip.focus{border-color:var(--gold);}
+  .motiv-tip h4{font-family:'Space Grotesk',sans-serif;font-size:15px;margin:0;color:var(--ink);}
+  .motiv-tip .do{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink);}
+  .motiv-tip .why{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink-soft);}
+  .motiv-sources{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--ink-soft);overflow-wrap:anywhere;}
+  .motiv-sources a{color:var(--glacier);}
+  .motiv-note{font-size:11.5px;color:var(--ink-dim);margin:12px 0 0;}
+
   /* ---------- Hero ---------- */
   .hero{display:grid;grid-template-columns:200px 1fr;gap:26px;align-items:center;background:linear-gradient(160deg, var(--panel), var(--panel-2));border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);}
   @media(max-width:640px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center;}}
@@ -282,6 +301,16 @@
           <button class="atem-menu-item secondary" data-atem-view="signal">Gurt &amp; Signal</button>
         </nav>
         <div class="atem-nav-status" id="atemNavStatus" role="status"></div>
+      </div>
+    </details>
+  </section>
+
+  <section>
+    <details class="collapsible" id="motivSection">
+      <summary class="section-title"><span class="caret">▸</span>Motivation</summary>
+      <div class="collapsible-body">
+        <div class="motiv-status" id="motivStatus" role="status"></div>
+        <div id="motivTips"></div>
       </div>
     </details>
   </section>
@@ -1474,6 +1503,135 @@
     });
   }
 
+  /* ============ Motivation ============ */
+  // Jede Aussage im Feld "why" ist gegen Abstract bzw. Volltext der genannten Quelle geprüft.
+  const MOTIV_TIPS = {
+    alltag: [
+      {title:'Wenn-Dann-Plan statt Vorsatz',
+        do:'Lege Zeitpunkt und Auslöser fest: „Wenn ich dienstags nach der Arbeit heimkomme, dann ziehe ich sofort die Radsachen an.“ Plane auch für Hindernisse: „Wenn es regnet, dann fahre ich 45 min auf der Rolle.“',
+        why:'Wenn-Dann-Pläne hatten in einer Metaanalyse einen mittleren bis großen Effekt darauf, ob Ziele erreicht wurden (Gollwitzer & Sheeran 2006).'},
+      {title:'Aus eigenen Gründen fahren',
+        do:'Schreib dir auf, warum du fährst, und zwar mit Gründen, die dir selbst wichtig sind: Freude am Fahren, Zeit draußen, ein Ziel, das dir etwas bedeutet. Druck von außen oder ein schlechtes Gewissen tragen auf Dauer weniger.',
+        why:'In einer systematischen Übersicht hing selbstbestimmte Motivation durchgängig mit mehr Bewegung zusammen; Freude an der Aktivität sagte eher langfristiges Dranbleiben vorher (Teixeira et al. 2012).'},
+      {title:'Konkretes Ziel und sichtbarer Fortschritt',
+        do:'Setz dir ein konkretes, forderndes Ziel statt „mal mehr fahren“, und schau regelmäßig ins Log und in die Wochenübersicht. Das ist die Rückmeldung, die das Ziel braucht.',
+        why:'Konkrete, fordernde Ziele führten zu mehr Leistung als „gib dein Bestes“, besonders mit Rückmeldung zum Fortschritt (Locke & Latham 2002). Selbstbeobachtung wirkte am besten zusammen mit Zielsetzung und Rückmeldung (Michie et al. 2009).'},
+      {title:'Lockere Einheiten wirklich locker',
+        do:'Nicht jede Einheit muss wehtun. Fahr Grundlagen- und Erholungseinheiten so, dass sie sich gut anfühlen.',
+        why:'In einer systematischen Übersicht hing ein angenehmeres Gefühl während moderater Belastung mit mehr späterer Aktivität zusammen; das Gefühl danach dagegen nicht (Rhodes & Kates 2015).'},
+      {title:'Mit etwas Angenehmem koppeln',
+        do:'Heb dir einen Podcast, ein Hörbuch oder eine Serie nur für die Rolle auf.',
+        why:'Wer spannende Hörbücher nur im Fitnessstudio hören konnte, ging anfangs 51 % häufiger hin. Der Effekt ließ mit der Zeit nach, besonders nach einer Feiertagspause (Milkman et al. 2014). Hilft also eher beim Anschieben als auf Dauer.'},
+      {title:'Nicht allein',
+        do:'Verabrede feste Ausfahrten mit anderen oder erzähl Familie und Freunden von deinem Plan.',
+        why:'Soziale Unterstützung hatte in einer Metaanalyse meist einen kleinen bis mittleren positiven Effekt. Mittel bis groß war er unter anderem für den Zusammenhalt in der Gruppe und das Dranbleiben (Carron et al. 1996).'}
+    ],
+    pause: [
+      {title:'Eine Lücke ist kein Rückfall',
+        do:'Nichts nachholen und nicht neu planen: Mach einfach mit der nächsten geplanten Einheit weiter.',
+        why:'Ein einzelner ausgelassener Tag beeinflusste die Gewohnheitsbildung kaum (Lally et al. 2010).'},
+      {title:'Freundlich statt streng mit dir',
+        do:'Sprich mit dir wie mit einem Trainingspartner nach einer Pause: „Passiert jedem. Was ist der nächste kleine Schritt?“ Selbstvorwürfe kannst du dir sparen.',
+        why:'Nach einem Misserfolg waren Menschen mit selbstmitfühlender Haltung motivierter, sich zu verbessern, und übten zum Beispiel länger für einen zweiten Test (Breines & Chen 2012).'},
+      {title:'Einen Neuanfang setzen',
+        do:'Nimm den nächsten Montag, den Monatsersten oder einen neuen Block als Startpunkt und trag die erste Einheit fest in den Kalender ein.',
+        why:'Nach zeitlichen Wegmarken wie Wochen- oder Monatsbeginn, Geburtstagen und Feiertagen gingen Menschen häufiger ins Fitnessstudio (Dai et al. 2014).'},
+      {title:'Sanft wieder einsteigen',
+        do:'Nach längerer Pause die ersten Einheiten kürzer und moderat fahren und erst danach wieder Intensität dazunehmen. Die ersten Fahrten sollen sich gut anfühlen.',
+        why:'Schon nach weniger als 4 Wochen ohne ausreichenden Trainingsreiz sinken VO2max und Ausdauerleistung, bei erst kürzlich Trainierten weniger stark (Mujika & Padilla 2000). Ein angenehmes Gefühl während der Belastung hing mit mehr späterer Aktivität zusammen (Rhodes & Kates 2015).'},
+      {title:'Reduzieren statt aufhören',
+        do:'Wird es stressig, schraub runter statt ganz auszusetzen: zwei kürzere Einheiten pro Woche, die Intensität aber beibehalten.',
+        why:'Ausdauerleistung blieb bis zu 15 Wochen erhalten mit nur 2 Einheiten pro Woche oder 33–66 % weniger Umfang (13–26 min je Einheit), solange die Intensität gleich blieb (Spiering et al. 2021).'}
+    ]
+  };
+  const MOTIV_SOURCES = [
+    ['Breines J.G., Chen S. (2012). Self-compassion increases self-improvement motivation. Pers Soc Psychol Bull 38(9):1133–1143.', '10.1177/0146167212445599'],
+    ['Carron A.V., Hausenblas H.A., Mack D. (1996). Social influence and exercise: A meta-analysis. J Sport Exerc Psychol 18(1):1–16.', '10.1123/jsep.18.1.1'],
+    ['Dai H., Milkman K.L., Riis J. (2014). The fresh start effect: Temporal landmarks motivate aspirational behavior. Manage Sci 60(10):2563–2582.', '10.1287/mnsc.2014.1901'],
+    ['Gollwitzer P.M., Sheeran P. (2006). Implementation intentions and goal achievement: A meta-analysis. Adv Exp Soc Psychol 38:69–119.', '10.1016/S0065-2601(06)38002-1'],
+    ['Lally P. et al. (2010). How are habits formed: Modelling habit formation in the real world. Eur J Soc Psychol 40(6):998–1009.', '10.1002/ejsp.674'],
+    ['Locke E.A., Latham G.P. (2002). Building a practically useful theory of goal setting and task motivation: A 35-year odyssey. Am Psychol 57(9):705–717.', '10.1037/0003-066X.57.9.705'],
+    ['Michie S. et al. (2009). Effective techniques in healthy eating and physical activity interventions: A meta-regression. Health Psychol 28(6):690–701.', '10.1037/a0016136'],
+    ['Milkman K.L., Minson J.A., Volpp K.G.M. (2014). Holding the Hunger Games hostage at the gym: An evaluation of temptation bundling. Manage Sci 60(2):283–299.', '10.1287/mnsc.2013.1784'],
+    ['Mujika I., Padilla S. (2000). Detraining: Loss of training-induced physiological and performance adaptations. Part I. Sports Med 30(2):79–87.', '10.2165/00007256-200030020-00002'],
+    ['Rhodes R.E., Kates A. (2015). Can the affective response to exercise predict future motives and physical activity behavior? A systematic review. Ann Behav Med 49(5):715–731.', '10.1007/s12160-015-9704-5'],
+    ['Spiering B.A. et al. (2021). Maintaining physical performance: The minimal dose of exercise needed to preserve endurance and strength over time. J Strength Cond Res 35(5):1449–1458.', '10.1519/JSC.0000000000003964'],
+    ['Teixeira P.J. et al. (2012). Exercise, physical activity, and self-determination theory: A systematic review. Int J Behav Nutr Phys Act 9:78.', '10.1186/1479-5868-9-78']
+  ];
+  let motivAutoOpened = false;
+  let motivRenderedFor = null;
+
+  // Letzter erledigter Trainingstag (bis heute) über alle Blöcke, oder null.
+  function lastDoneDate(log, latest){
+    Object.values((log && log.entries) || {}).forEach(e=>{
+      if(!e || !e.done) return;
+      const d = e.date ? parseISODate(e.date) : (e.loggedAt ? new Date(e.loggedAt) : null);
+      if(!d || isNaN(d)) return;
+      const day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      if(day <= TODAY && (!latest || day > latest)) latest = day;
+    });
+    return latest;
+  }
+  async function findLastTrainingDay(){
+    let latest = lastDoneDate(LOG, null);
+    for(const meta of blocksIndex){
+      if(meta.id === currentBlock.id) continue;
+      latest = lastDoneDate(await loadBlockLog(meta.id), latest);
+    }
+    return latest;
+  }
+  function nextMonday(){
+    const offset = ((8 - TODAY.getDay()) % 7) || 7;
+    return addDays(TODAY, offset);
+  }
+
+  async function renderMotivation(){
+    const statusEl = document.getElementById('motivStatus');
+    const tipsEl = document.getElementById('motivTips');
+    if(!statusEl || !tipsEl) return;
+    const last = await findLastTrainingDay();
+    const days = last ? Math.round((TODAY - last) / 86400000) : null;
+    let level = 'none', kicker, head, text;
+    if(days === null){
+      kicker = 'Noch nichts geloggt';
+      head = 'Der Anfang zählt';
+      text = 'Leg für deine erste Einheit einen Wenn-Dann-Plan fest: wann, wo und was du machst, wenn etwas dazwischenkommt.';
+    } else if(days <= 6){
+      level = 'flow';
+      kicker = 'Letzte Einheit ' + (days === 0 ? 'heute' : days === 1 ? 'gestern' : 'vor ' + days + ' Tagen');
+      head = 'Du bist im Rhythmus';
+      text = 'Die Tipps unten helfen, dass es so bleibt. Wenn eine Phase stressig wird: lieber reduzieren als ganz aussetzen.';
+    } else if(days <= 27){
+      level = 'pause';
+      kicker = days + ' Tage seit der letzten Einheit';
+      head = days >= 14 ? 'Zeit für den Wiedereinstieg' : 'Kurze Pause, kein Problem';
+      text = 'Lücken gehören dazu und sind kein Grund, den Plan aufzugeben. Mach mit der nächsten geplanten Einheit weiter, ohne etwas nachzuholen' + (days >= 14 ? ', und fahr die ersten Einheiten etwas kürzer und moderat.' : '.');
+    } else {
+      level = 'long';
+      kicker = days + ' Tage seit der letzten Einheit';
+      head = 'Willkommen zurück';
+      text = 'Nach über 4 Wochen ist etwas Form verloren gegangen, das holst du zurück. Ein guter Neustart wäre ' + fmtDateFull(nextMonday()) + '. Fang mit kürzeren, moderaten Einheiten an, die sich gut anfühlen, und leg über „Blockverwaltung“ einen neuen Block an, wenn der alte nicht mehr passt.';
+    }
+    statusEl.className = 'motiv-status' + (level === 'pause' ? ' pause' : level === 'long' ? ' long' : '');
+    statusEl.innerHTML = '<div class="kicker">' + escapeHtml(kicker) + '</div><h3>' + escapeHtml(head) + '</h3><p>' + escapeHtml(text) + '</p>';
+
+    const inPause = level === 'pause' || level === 'long';
+    if(motivRenderedFor === inPause) return;
+    motivRenderedFor = inPause;
+    const tipCard = (t, focus) => '<div class="motiv-tip' + (focus ? ' focus' : '') + '"><h4>' + escapeHtml(t.title) + '</h4><p class="do">' + escapeHtml(t.do) + '</p><p class="why">' + escapeHtml(t.why) + '</p></div>';
+    const group = (title, tips, focus) => '<h3 class="motiv-group">' + title + '</h3><div class="motiv-grid">' + tips.map(t => tipCard(t, focus)).join('') + '</div>';
+    const pauseGroup = group('Nach einer Pause', MOTIV_TIPS.pause, inPause);
+    const dailyGroup = group('Dranbleiben', MOTIV_TIPS.alltag, false);
+    tipsEl.innerHTML = (inPause ? pauseGroup + dailyGroup : dailyGroup + pauseGroup) +
+      '<details class="collapsible" style="margin-top:18px"><summary class="section-title"><span class="caret">▸</span>Quellen</summary><div class="collapsible-body"><ul class="motiv-sources">' +
+        MOTIV_SOURCES.map(s => '<li>' + escapeHtml(s[0]) + ' <a href="https://doi.org/' + s[1] + '" target="_blank" rel="noopener noreferrer">doi:' + escapeHtml(s[1]) + '</a></li>').join('') +
+      '</ul></div></details>' +
+      '<p class="motiv-note">Die Tipps fassen Studienergebnisse zusammen; die Effekte gelten im Mittel und nicht für jede Person gleich.</p>';
+
+    if(inPause && !motivAutoOpened){ document.getElementById('motivSection').open = true; }
+    motivAutoOpened = true;
+  }
+
   /* ============ Main render ============ */
   function renderAll(){
     renderBlockSelect();
@@ -1487,6 +1645,7 @@
     renderCharts();
     renderHistory();
     renderBlockOverview();
+    renderMotivation();
   }
 
   async function initApp(){
